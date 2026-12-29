@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدينة خرير الكوثر التعليمية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',sans-serif;background:#101d35;color:#fff;text-align:center}
+header{padding:25px 15px;background:linear-gradient(135deg,#101d35,#263e60)}
+.logo{font-size:15px;color:#e7ca83}
+h1{color:#e8c66f;font-size:clamp(27px,6vw,48px);margin:10px 0}
+.subtitle{color:#f7f3e9}
+.hero{padding:35px 15px;background:radial-gradient(circle at center,#345477,#101d35 75%)}
+.castle{font-size:100px;filter:drop-shadow(0 8px 15px #0008)}
+.gate{border:3px solid #d8b76b;border-radius:25px;padding:20px;margin:15px auto;max-width:650px;background:#ffffff12}
+.gate h2{color:#f1d68e}
+button{font-family:inherit;border:0;border-radius:14px;padding:13px 24px;background:#d6b363;color:#17243a;font-size:17px;font-weight:800;cursor:pointer}
+button:active{transform:scale(.97)}
+.welcome{font-size:18px;line-height:1.9}
+#city{display:none;padding:25px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;max-width:950px;margin:25px auto}
+.card{background:linear-gradient(145deg,#263e60,#182b47);border:1px solid #c7a65b;border-radius:20px;padding:20px 10px;cursor:pointer;transition:.2s}
+.card:active{transform:scale(.96)}
+.card .emoji{font-size:48px}
+.card h3{color:#f0d38b;margin:8px 0}
+.card p{font-size:12px;color:#e9e5d9}
+#garden{display:none;padding:25px 15px}
+.lesson{max-width:650px;margin:20px auto;padding:20px;border:1px solid #c7a65b;border-radius:20px;background:#1d3452}
+.letters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px auto}
+.letter{background:#f7f3e9;color:#182b47;padding:15px 5px;border-radius:12px;font-size:28px;font-weight:900;cursor:pointer}
+#message{color:#f0d38b;min-height:40px}
+footer{padding:25px;color:#c8a65a;font-size:13px}
+.back{margin:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">أكاديمية خرير الكوثر التعليمية</div>
+<h1>مدينة خرير الكوثر التعليمية</h1>
+<div class="subtitle">تعلّم • العب • أبدع</div>
+</header>
+
+<section class="hero" id="entrance">
+<div class="castle">🏰</div>
+<h2 style="color:#f0d38b">أهلًا بك في مدينتك التعليمية!</h2>
+<div class="gate">
+<h2>بوابة المعرفة والمرح</h2>
+<p class="welcome">هنا تتحول رحلة التعلم إلى مغامرة ممتعة.<br>اكتشف المدن، واجمع النجوم، وكن بطل المعرفة.</p>
+<button onclick="enterCity()">افتح بوابة المدينة 🎡</button>
+</div>
+<div style="font-size:40px">🎠 🎢 🎡 ✨</div>
+</section>
+
+<section id="city">
+<h2 style="color:#f0d38b">اختَر مدينتك التعليمية</h2>
+<p>رحلتنا تبدأ باللغة العربية!</p>
+<div class="grid">
+<div class="card" onclick="openGarden()">
+<div class="emoji">🔤</div><h3>مدينة اللغة العربية</h3><p>الحروف والكلمات والنحو والبلاغة</p>
+</div>
+<div class="card"><div class="emoji">📖</div><h3>مدينة القرآن</h3><p>التجويد والتفسير وعلوم القرآن</p></div>
+<div class="card"><div class="emoji">🌙</div><h3>مدينة العلوم الشرعية</h3><p>العقيدة والفقه والسيرة والحديث</p></div>
+<div class="card"><div class="emoji">🌍</div><h3>مدينة اللغات والترجمة</h3><p>اكتشف لغات العالم</p></div>
+<div class="card"><div class="emoji">🎓</div><h3>مدينة المناهج</h3><p>تعلم وتفوق</p></div>
+<div class="card"><div class="emoji">👩‍🏫</div><h3>مدينة إعداد المعلمين</h3><p>اصنع أثرًا بالتعليم</p></div>
+<div class="card"><div class="emoji">🌱</div><h3>مدينة القيم والمهارات</h3><p>المعرفة والأخلاق والتفكير</p></div>
+</div>
+</section>
+
+<section id="garden">
+<h2 style="color:#f0d38b">🌳 حديقة الحروف والكلمات</h2>
+<p>مغامرتك الأولى تبدأ من الحروف!</p>
+<div class="lesson">
+<h3>اللعبة الأولى: تعرّف إلى الحروف</h3>
+<p>اضغط على الحرف لتتعرف عليه.</p>
+<div class="letters" id="letters"></div>
+<div id="message"></div>
+</div>
+<button class="back" onclick="backToCity()">العودة إلى المدينة</button>
+</section>
+
+<footer>أكاديمية خرير الكوثر التعليمية © 2026</footer>
+
+<script>
+function enterCity(){
+document.getElementById('entrance').style.display='none';
+document.getElementById('city').style.display='block';
+}
+function openGarden(){
+document.getElementById('city').style.display='none';
+document.getElementById('garden').style.display='block';
+}
+function backToCity(){
+document.getElementById('garden').style.display='none';
+document.getElementById('city').style.display='block';
+}
+const alphabet=['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','هـ','و','ي'];
+const letters=document.getElementById('letters');
+alphabet.forEach(letter=>{
+let b=document.createElement('button');
+b.className='letter';
+b.textContent=letter;
+b.onclick=()=>document.getElementById('message').textContent='أحسنت! هذا حرف '+letter+' 🌟';
+letters.appendChild(b);
+});
+</script>
+</body>
+</html>
