@@ -25,6 +25,14 @@ padding:9px 16px;font-size:13px;font-weight:900;
 font-family:Cairo,sans-serif;
 }
 #returnButton{display:none;top:125px}
+#floorButtons{
+display:none;position:fixed;top:76px;left:8px;z-index:10;
+width:115px;text-align:center
+}
+#floorButtons button{
+width:100%;margin:3px 0;padding:7px 3px;font-size:11px;
+background:#172b4d;color:#ffe2a0;border:1px solid #d5aa52
+}
 #help{
 position:fixed;bottom:12px;left:10px;right:10px;
 background:#172b4dee;color:white;border:1px solid #d5aa52;
@@ -54,12 +62,18 @@ border-radius:20px;font-family:inherit;font-weight:bold;margin:3px
 <a id="homeButton" href="index.html">🏰 العودة إلى البوابة الكبرى</a>
 <button id="returnButton">↩ العودة إلى المملكة</button>
 
+<div id="floorButtons">
+<button data-floor="0">الطابق الأول</button>
+<button data-floor="1">الطابق الثاني</button>
+<button data-floor="2">الطابق الثالث</button>
+</div>
+
 <div id="help">تجولي في الساحة بإصبعك، والمسِي أي مبنى لاكتشافه</div>
 
 <div id="panel">
 <h2 id="ptitle"></h2>
 <p id="pdesc"></p>
-<button id="enterGarden">🌷 دخول حديقة الحروف</button>
+<button id="enterGarden">🏰 دخول قلعة الحروف</button>
 <button id="closePanel">إغلاق</button>
 </div>
 
@@ -92,10 +106,12 @@ const gold=material(0xd3a444);
 const cream=material(0xf6e6bd);
 const navy=material(0x192d4e);
 const green=material(0x378b59);
+const path=material(0xe9d7ae);
 
 function box(parent,x,y,z,w,h,d,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;
+ o.position.set(x,y,z);
+ o.castShadow=true;o.receiveShadow=true;
  parent.add(o);return o;
 }
 function cylinder(parent,x,y,z,r1,r2,h,m,n=24){
@@ -134,13 +150,12 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),green);
 ground.rotation.x=-Math.PI/2;ground.position.y=-.12;
 ground.receiveShadow=true;scene.add(ground);
 
-const path=material(0xe9d7ae);
 box(scene,0,.01,0,5,.08,34,path);
 box(scene,0,.02,0,34,.08,5,path);
 box(scene,0,.02,-12,24,.08,3,path);
 box(scene,0,.02,12,24,.08,3,path);
 
-// بوابة المملكة الكبرى
+// بوابة المملكة
 const gate=new THREE.Group();scene.add(gate);
 box(gate,-3,2.5,15,.6,5,.8,gold);
 box(gate,3,2.5,15,.6,5,.8,gold);
@@ -151,9 +166,9 @@ label(gate,'أهلاً بكم في مملكة العربية');
 gate.userData.title='بوابة مملكة اللغة العربية';
 gate.userData.description='مرحبًا بك! من هنا تبدأ رحلة اكتشاف أسرار اللغة العربية.';
 
-// مباني المملكة
+// مباني المملكة الستة
 const buildings=[
-{name:'حديقة الحروف والكلمات',desc:'ابدأ من الصفر: الحروف والأصوات والحركات والقراءة والكتابة والتهجئة.',x:-9,z:-8,color:0xe8a64c,type:0},
+{name:'قلعة الحروف والكلمات',desc:'ابدأ رحلة تعلم اللغة العربية من الحروف والأصوات حتى القراءة والكتابة.',x:-9,z:-8,color:0xe8a64c,type:0},
 {name:'ملاهي النحو',desc:'ألعاب الجملة الاسمية والفعلية، والمرفوعات والمنصوبات والمجرورات والإعراب.',x:0,z:-13,color:0x4a8fc4,type:1},
 {name:'مصنع الصرف',desc:'اكتشف جذور الكلمات والأوزان والاشتقاق وتصريف الأفعال.',x:9,z:-8,color:0x4a9a6b,type:2},
 {name:'قصر البلاغة',desc:'رحلة ممتعة في التشبيه والاستعارة والكناية والمحسنات والتذوق الأدبي.',x:-9,z:8,color:0x9868b5,type:3},
@@ -186,106 +201,10 @@ buildings.forEach((b,i)=>{
   box(g,-1.7+j*1.7,3.1,2.31,.55,.7,.12,main);
  }
  label(g,b.name);
-
  g.userData.title=b.name;
  g.userData.description=b.desc;
  clickable.push(g);
  if(i===0)gardenBuilding=g;
-});
-
-// بوابة خاصة أمام حديقة الحروف
-const gardenGate=new THREE.Group();
-gardenGate.position.set(-9,0,-4.8);
-scene.add(gardenGate);
-box(gardenGate,-2,2,0,.35,4,.45,gold);
-box(gardenGate,2,2,0,.35,4,.45,gold);
-box(gardenGate,0,4,0,4.5,.45,.5,navy);
-box(gardenGate,0,3.9,.3,3.8,.12,.1,gold);
-const gardenArch=new THREE.Mesh(
- new THREE.TorusGeometry(1.35,.16,12,40,Math.PI),gold
-);
-gardenArch.position.set(0,1.8,0);
-gardenArch.rotation.z=Math.PI;
-gardenGate.add(gardenArch);
-label(gardenGate,'حديقة الحروف');
-gardenGate.userData.title='بوابة حديقة الحروف';
-gardenGate.userData.description='هنا تبدأ مغامرتك مع الحروف العربية!';
-
-// أرضية الحديقة الداخلية
-const gardenFloor=new THREE.Mesh(
- new THREE.CircleGeometry(8,48),
- material(0xd9bd82)
-);
-gardenFloor.rotation.x=-Math.PI/2;
-gardenFloor.position.set(-9,.035,-9);
-scene.add(gardenFloor);
-
-// ممرات الحديقة
-box(scene,-9,.08,-9,2,.06,13,path);
-box(scene,-9,.09,-9,13,.06,2,path);
-
-// أركان التعلم
-const corners=[
- {x:-14,z:-12,name:'ركن الحروف',desc:'تعرف على الحروف الهجائية وأشكالها.'},
- {x:-4,z:-12,name:'ركن الأصوات',desc:'اكتشف أصوات الحروف ومخارجها.'},
- {x:-14,z:-6,name:'ركن الحركات',desc:'تعلم الفتحة والضمة والكسرة والسكون.'},
- {x:-4,z:-6,name:'ركن المدود',desc:'اكتشف المد بالألف والواو والياء.'}
-];
-
-corners.forEach((c,i)=>{
- const g=new THREE.Group();
- g.position.set(c.x,0,c.z);
- scene.add(g);
- const colors=[0xe8a64c,0x4a8fc4,0x4a9a6b,0x9868b5];
- box(g,0,.65,0,2.7,1.3,2.2,cream);
- box(g,0,1.35,0,2.9,.2,2.4,gold);
- cylinder(g,0,2,0,.75,.75,1.1,material(colors[i]));
- cone(g,0,2.9,0,1,.8,navy);
- label(g,c.name);
- g.userData.title=c.name;
- g.userData.description=c.desc;
- clickable.push(g);
-});
-
-// حروف عربية كبيرة قابلة للمس
-function makeLetter(letter,x,z,color){
- const g=new THREE.Group();
- g.position.set(x,0,z);
- scene.add(g);
-
- cylinder(g,0,.25,0,1.05,1.05,.35,gold,32);
-
- const canvas=document.createElement('canvas');
- canvas.width=256;canvas.height=256;
- const ctx=canvas.getContext('2d');
- ctx.fillStyle='#172b4d';
- ctx.fillRect(0,0,256,256);
- ctx.fillStyle=color;
- ctx.font='bold 190px Cairo';
- ctx.textAlign='center';
- ctx.textBaseline='middle';
- ctx.fillText(letter,128,135);
-
- const texture=new THREE.CanvasTexture(canvas);
- const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture}));
- sprite.position.y=2.2;
- sprite.scale.set(2.2,2.2,1);
- g.add(sprite);
-
- g.userData.title='حرف '+letter;
- g.userData.description='هذا هو حرف '+letter+'. المس الحروف الأخرى لاكتشاف بقية الأبجدية.';
- clickable.push(g);
-}
-
-const letters=['أ','ب','ت','ث','ج','ح','خ','د','ر','س','ش','ص'];
-letters.forEach((letter,i)=>{
- const a=i*Math.PI*2/letters.length;
- makeLetter(
-  letter,
-  -9+5.1*Math.cos(a),
-  -9+5.1*Math.sin(a),
-  i%2?'#ffe2a0':'#ffffff'
- );
 });
 
 // نافورة وسط المملكة
@@ -310,7 +229,7 @@ for(let i=0;i<28;i++){
  if(Math.abs(x)>12 || Math.abs(z)>14)tree(x,z);
 }
 
-// غيوم
+// الغيوم
 function cloud(x,y,z){
  const g=new THREE.Group();
  for(let i=0;i<4;i++){
@@ -322,8 +241,146 @@ function cloud(x,y,z){
 }
 cloud(-14,13,-12);cloud(13,15,-14);cloud(0,17,0);
 
-// إدارة الدخول والخروج
+// ==================================
+// قلعة الحروف من الداخل - ثلاثة طوابق
+// ==================================
+
+const interior=new THREE.Group();
+interior.position.set(-9,0,-8);
+scene.add(interior);
+interior.visible=false;
+
+const floorMaterials=[
+ material(0xe8c98d),
+ material(0xd9e6ee),
+ material(0xe8d6ef)
+];
+
+const floorNames=[
+ 'الطابق الأول: عالم الحروف',
+ 'الطابق الثاني: عالم التشكيل',
+ 'الطابق الثالث: عالم القراءة والكلمات'
+];
+
+const floorDescriptions=[
+ 'الحروف الهجائية وأشكالها وأصواتها ومخارجها والحروف المتشابهة.',
+ 'الفتحة والضمة والكسرة والسكون والشدة والتنوين والمدود.',
+ 'المقاطع وتركيب الكلمات والقراءة والإملاء والفهم والتعبير.'
+];
+
+const roomObjects=[];
+const floorHeight=4.6;
+
+function makeRoomFloor(y,index){
+ box(interior,0,y-.18,0,14,.35,12,floorMaterials[index]);
+ box(interior,0,y+.02,-5.85,14,.12,.3,gold);
+ box(interior,0,y+.02,5.85,14,.12,.3,gold);
+ box(interior,-6.85,y+.02,0,.3,.12,12,gold);
+ box(interior,6.85,y+.02,0,.3,.12,12,gold);
+
+ // أعمدة الزوايا
+ for(const x of [-6.4,6.4]){
+  for(const z of [-5.4,5.4]){
+   box(interior,x,y+1.9,z,.45,3.8,.45,navy);
+   cone(interior,x,y+4,z,.4,.65,gold);
+  }
+ }
+ // جدران خلفية وجانبية منخفضة
+ box(interior,0,y+1.7,-5.9,14,3.4,.25,cream);
+ box(interior,-6.9,y+1.7,0,.25,3.4,12,cream);
+ box(interior,6.9,y+1.7,0,.25,3.4,12,cream);
+
+ // لافتة الطابق
+ const sign=new THREE.Group();
+ sign.position.set(0,y+3.2,-5.55);
+ label(sign,floorNames[index]);
+ interior.add(sign);
+}
+
+function addActivity(x,y,z,title,desc,color){
+ const g=new THREE.Group();
+ g.position.set(x,y,z);
+ interior.add(g);
+
+ box(g,0,.55,0,2.5,1.1,1.7,cream);
+ box(g,0,1.15,0,2.65,.16,1.85,gold);
+ box(g,0,1.85,-.55,1.6,1.1,.12,material(color));
+ cylinder(g,0,2.7,0,.48,.48,.6,material(color));
+ cone(g,0,3.25,0,.55,.55,gold);
+ label(g,title);
+ g.userData.title=title;
+ g.userData.description=desc;
+ roomObjects.push(g);
+ return g;
+}
+
+// أرضيات الطوابق الثلاثة
+for(let i=0;i<3;i++)makeRoomFloor(i*floorHeight,i);
+
+// سقف القلعة وأطرافها
+box(interior,0,13.85,0,14,.3,12,navy);
+for(const x of [-5,-2.5,0,2.5,5]){
+ box(interior,x,14.3,-5.6,.35,.8,.35,gold);
+ box(interior,x,14.3,5.6,.35,.8,.35,gold);
+}
+
+// درج حلزوني مبسط يصل بين الطوابق
+const stair=new THREE.Group();
+stair.position.set(4.8,0,0);
+interior.add(stair);
+cylinder(stair,0,6,0,.32,.32,12,navy,16);
+for(let level=0;level<2;level++){
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI*2/12;
+  const step=box(
+   stair,
+   Math.cos(a)*1.05,
+   level*floorHeight+.35+i*.31,
+   Math.sin(a)*1.05,
+   1.25,.18,.65,
+   gold
+  );
+  step.rotation.y=-a;
+ }
+}
+
+// أنشطة الطابق الأول
+addActivity(-4,0,-2,'الحروف الهجائية','تعرف على الحروف العربية من الألف إلى الياء وأشكالها.',0xe8a64c);
+addActivity(0,0,-2,'أصوات الحروف','استكشف أصوات الحروف ومخارجها وصفاتها.',0x4a8fc4);
+addActivity(-4,0,2,'الحروف المتشابهة','ميّز بين الحروف المتقاربة في الشكل والصوت.',0x4a9a6b);
+addActivity(0,0,2,'ترتيب الحروف','رتب الحروف وتدرب على تكوين الأبجدية.',0x9868b5);
+
+// أنشطة الطابق الثاني
+addActivity(-4,floorHeight,-2,'الحركات القصيرة','تعلم الفتحة والضمة والكسرة والسكون.',0xe8a64c);
+addActivity(0,floorHeight,-2,'الشدة والتنوين','تدرب على الشدة وأنواع التنوين.',0x4a8fc4);
+addActivity(-4,floorHeight,2,'المدود','اكتشف المد بالألف والواو والياء.',0x4a9a6b);
+addActivity(0,floorHeight,2,'المقاطع الصوتية','كوّن المقاطع وانطق الكلمات بطريقة صحيحة.',0x9868b5);
+
+// أنشطة الطابق الثالث
+addActivity(-4,2*floorHeight,-2,'تركيب الكلمات','اجمع الحروف والمقاطع لتكوين كلمات.',0xe8a64c);
+addActivity(0,2*floorHeight,-2,'القراءة','تدرب على قراءة الكلمات والجمل والنصوص.',0x4a8fc4);
+addActivity(-4,2*floorHeight,2,'الإملاء','تدرب على كتابة الكلمات بصورة صحيحة.',0x4a9a6b);
+addActivity(0,2*floorHeight,2,'الفهم والتعبير','اقرأ وافهم وأجب وعبّر عن أفكارك.',0x9868b5);
+
+// أبواب الطوابق
+const floorDoors=[];
+for(let i=0;i<3;i++){
+ const door=new THREE.Group();
+ door.position.set(-2.1,i*floorHeight,5.55);
+ interior.add(door);
+ box(door,0,1.3,0,1.5,2.6,.22,navy);
+ box(door,0,2.65,0,1.8,.18,.3,gold);
+ const knob=cylinder(door,.48,1.3,.17,.08,.08,.12,gold);
+ door.userData.title=floorNames[i];
+ door.userData.description=floorDescriptions[i];
+ door.userData.floor=i;
+ roomObjects.push(door);
+ floorDoors.push(door);
+}
+
+// إدارة الدخول والخروج والطوابق
 let gardenMode=false;
+let currentFloor=0;
 let moving=false;
 let moveStart=0;
 let fromTarget=new THREE.Vector3();
@@ -341,27 +398,54 @@ function startMove(target,r,h,a,inside){
  fromHeight=height;toHeight=h;
  fromAngle=angle;toAngle=a;
  gardenMode=inside;
+
  document.getElementById('panel').style.display='none';
  document.getElementById('homeButton').style.display=inside?'none':'block';
  document.getElementById('returnButton').style.display=inside?'block':'none';
+ document.getElementById('floorButtons').style.display=inside?'block':'none';
+
  document.getElementById('help').textContent=inside?
- 'أهلاً بك في حديقة الحروف! المس الحروف والأركان لاكتشافها':
+ 'أهلاً بك في قلعة الحروف! تجولي بين الطوابق والمسِي الأنشطة':
  'تجولي في المملكة بإصبعك، والمسِي أي مبنى لاكتشافه';
 }
 
+function goToFloor(n){
+ currentFloor=n;
+ const y=n*floorHeight;
+ startMove(
+  new THREE.Vector3(-1,y+1.5,0),
+  10,
+  y+8,
+  0,
+  true
+ );
+ document.getElementById('help').textContent=floorNames[n]+' - المسِي أي نشاط لاكتشافه';
+}
+
 document.getElementById('enterGarden').addEventListener('click',()=>{
- startMove(new THREE.Vector3(-9,1,-9),10,8,0,true);
+ interior.visible=true;
+ gardenBuilding.visible=false;
+ goToFloor(0);
 });
 
 document.getElementById('returnButton').addEventListener('click',()=>{
+ interior.visible=false;
+ gardenBuilding.visible=true;
+ currentFloor=0;
  startMove(new THREE.Vector3(0,2,0),25,15,.55,false);
+});
+
+document.querySelectorAll('#floorButtons button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  goToFloor(Number(button.dataset.floor));
+ });
 });
 
 document.getElementById('closePanel').addEventListener('click',()=>{
  document.getElementById('panel').style.display='none';
 });
 
-// لمس المعالم
+// لمس المعالم والأنشطة
 let down=false,px=0,py=0,moved=0;
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
@@ -370,6 +454,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(moving)return;
  down=true;px=e.clientX;py=e.clientY;moved=0;
 });
+
 renderer.domElement.addEventListener('pointermove',e=>{
  if(!down||moving)return;
  const dx=e.clientX-px,dy=e.clientY-py;
@@ -378,6 +463,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
  height=Math.max(5,Math.min(25,height+dy*.04));
  px=e.clientX;py=e.clientY;
 });
+
 renderer.domElement.addEventListener('pointerup',e=>{
  down=false;
  if(moving||moved>10)return;
@@ -386,15 +472,20 @@ renderer.domElement.addEventListener('pointerup',e=>{
  pointer.y=-(e.clientY/innerHeight)*2+1;
  raycaster.setFromCamera(pointer,camera);
 
- const hits=raycaster.intersectObjects(scene.children,true);
+ const targets=gardenMode?roomObjects:clickable;
+ const hits=raycaster.intersectObjects(targets,true);
+
  for(const hit of hits){
   let o=hit.object;
   while(o && !o.userData.title)o=o.parent;
+
   if(o && o.userData.title){
    document.getElementById('ptitle').textContent=o.userData.title;
    document.getElementById('pdesc').textContent=o.userData.description;
+
    document.getElementById('enterGarden').style.display=
     (!gardenMode && o===gardenBuilding)?'inline-block':'none';
+
    document.getElementById('panel').style.display='block';
    break;
   }
@@ -405,12 +496,15 @@ function updateCamera(){
  if(moving){
   const progress=Math.min((performance.now()-moveStart)/1500,1);
   const smooth=progress*progress*(3-2*progress);
+
   cameraTarget.lerpVectors(fromTarget,toTarget,smooth);
   radius=fromRadius+(toRadius-fromRadius)*smooth;
   height=fromHeight+(toHeight-fromHeight)*smooth;
   angle=fromAngle+(toAngle-fromAngle)*smooth;
+
   if(progress>=1)moving=false;
  }
+
  camera.position.set(
   cameraTarget.x+radius*Math.sin(angle),
   height,
@@ -422,9 +516,11 @@ function updateCamera(){
 function animate(){
  requestAnimationFrame(animate);
  const t=performance.now()*.001;
+
  drops.forEach((d,i)=>{
   d.position.y=2.3+Math.abs(Math.sin(t*2+i))*.7;
  });
+
  updateCamera();
  renderer.render(scene,camera);
 }
