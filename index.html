@@ -34,7 +34,14 @@ box-shadow:0 8px 30px #0006
 #info p{margin:0 0 10px;font-size:14px}
 #info button{
 border:0;border-radius:20px;background:#172b4d;color:white;
-padding:8px 22px;font-family:inherit;font-weight:bold
+padding:8px 22px;font-family:inherit;font-weight:bold;
+margin:4px
+}
+#enterCastle{
+display:none;
+background:#b58a35!important;
+color:#172b4d!important;
+border:1px solid #8d6824!important;
 }
 </style>
 </head>
@@ -48,6 +55,7 @@ padding:8px 22px;font-family:inherit;font-weight:bold
 <div id="info">
 <h2 id="infoTitle"></h2>
 <p id="infoText"></p>
+<button id="enterCastle" onclick="location.href='arabic.html'">🏰 دخول قلعة اللغة العربية</button>
 <button onclick="document.getElementById('info').style.display='none'">إغلاق</button>
 </div>
 
@@ -139,7 +147,7 @@ cylinder(wheel,0,0,0,0.38,0.38,1,navy).rotation.x=Math.PI/2;
 for(let i=0;i<12;i++){
  const a=i*Math.PI/6;
  beam(wheel,[0,0,0],[4*Math.cos(a),4*Math.sin(a),0],0.055,cream);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(.8,.65,.65),[pink,blue,gold,green][i%4]===pink?pink: [pink,blue,gold,green][i%4]);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(.8,.65,.65),[pink,blue,gold,green][i%4]);
  cabin.position.set(4*Math.cos(a),4*Math.sin(a)-0.45,0);
  wheel.add(cabin);
 }
@@ -148,7 +156,7 @@ beam(wheel,[2.5,-4.5,0],[0,0,0],0.22,navy);
 box(wheel,0,-4.5,0,6,0.35,1.1,gold);
 
 // قلعة اللغة العربية
-const castle=clickable('قلعة اللغة العربية','هنا تبدأ رحلة الحروف والقراءة والكتابة، ثم النحو والصرف والبلاغة.');
+const castle=clickable('قلعة اللغة العربية','أهلًا بك في قلعة اللغة العربية! اضغطي على زر دخول القلعة لزيارة المملكة واستكشاف مبانيها الستة.');
 box(castle,0,2,-9,9,4,3,cream);
 box(castle,0,4.2,-9,9.5,.5,3.4,gold);
 for(const x of [-4,4]){
@@ -170,7 +178,7 @@ for(let i=0;i<8;i++){
  const a=i*Math.PI/4;
  const x=1.8*Math.cos(a),z=1.8*Math.sin(a);
  beam(carousel,[x,.6,z],[x,3.5,z],.045,gold);
- const seat=box(carousel,x,1.4,z,.7,.65,.7,[pink,blue,gold,green][i%4]);
+ box(carousel,x,1.4,z,.7,.65,.7,[pink,blue,gold,green][i%4]);
 }
 
 // القطار الأفعواني
@@ -188,7 +196,7 @@ coaster.add(track);
 const rail2=new THREE.Mesh(new THREE.TubeGeometry(curve,160,.07,8,false),gold);
 rail2.position.y=.35;coaster.add(rail2);
 const train=new THREE.Group();
-const cart=box(train,0,0,0,1.3,.65,1.1,pink);
+box(train,0,0,0,1.3,.65,1.1,pink);
 for(let i=0;i<3;i++)cylinder(train,-.42+i*.42,-.4,.4,.16,.16,.15,navy);
 scene.add(train);
 
@@ -246,6 +254,11 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(obj && obj.userData.title){
    document.getElementById('infoTitle').textContent=obj.userData.title;
    document.getElementById('infoText').textContent=obj.userData.description;
+
+   const enterButton=document.getElementById('enterCastle');
+   enterButton.style.display=
+    obj===castle?'inline-block':'none';
+
    document.getElementById('info').style.display='block';
    break;
   }
