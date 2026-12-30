@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مملكة اللغة العربية - خرير الكوثر</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap');
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;font-family:Cairo,sans-serif;background:#9bd8ef}
+canvas{display:block}
+header{
+position:fixed;top:10px;left:0;right:0;text-align:center;
+color:white;text-shadow:0 2px 6px #17213a;pointer-events:none;z-index:2
+}
+h1{font-size:23px;color:#ffe2a0;margin:0}
+header p{font-size:12px;margin:0}
+#help{
+position:fixed;bottom:12px;left:10px;right:10px;
+background:#172b4dee;color:white;border:1px solid #d5aa52;
+border-radius:25px;text-align:center;padding:9px;font-size:12px;z-index:3
+}
+#panel{
+display:none;position:fixed;z-index:5;left:12px;right:12px;
+bottom:65px;background:#fff8e8;border:2px solid #c8a65a;
+border-radius:18px;padding:16px;text-align:center;
+box-shadow:0 5px 25px #0005;max-width:430px;margin:auto
+}
+#panel h2{color:#9b7026;margin:0 0 5px;font-size:20px}
+#panel p{font-size:14px;margin:0 0 12px}
+button{
+border:0;background:#172b4d;color:white;padding:9px 22px;
+border-radius:20px;font-family:inherit;font-weight:bold
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🏰 مملكة اللغة العربية</h1>
+<p>من الحرف إلى الإبداع | أكاديمية خرير الكوثر التعليمية</p>
+</header>
+<div id="help">تجولي في الساحة بإصبعك، والمسِي أي مبنى لاكتشافه</div>
+<div id="panel">
+<h2 id="ptitle"></h2>
+<p id="pdesc"></p>
+<button onclick="document.getElementById('panel').style.display='none'">إغلاق</button>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bd8ef);
+scene.fog=new THREE.Fog(0x9bd8ef,35,75);
+
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,150);
+let angle=0.55,height=15,radius=25;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x688052,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-12,22,15);
+sun.castShadow=true;
+scene.add(sun);
+
+const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+const gold=material(0xd3a444);
+const cream=material(0xf6e6bd);
+const navy=material(0x192d4e);
+const green=material(0x378b59);
+
+function box(parent,x,y,z,w,h,d,m){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;
+ parent.add(o);return o;
+}
+function cylinder(parent,x,y,z,r1,r2,h,m,n=24){
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);
+ o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
+}
+function cone(parent,x,y,z,r,h,m,n=4){
+ const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),m);
+ o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
+}
+function label(parent,text,color='#fff2c8'){
+ const c=document.createElement('canvas');
+ c.width=512;c.height=128;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='rgba(20,38,65,.88)';
+ ctx.beginPath();ctx.roundRect(8,8,496,112,22);ctx.fill();
+ ctx.fillStyle=color;ctx.font='bold 43px Cairo';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(text,256,64);
+ const texture=new THREE.CanvasTexture(c);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
+ sprite.scale.set(6,1.5,1);
+ sprite.position.y=6.7;
+ parent.add(sprite);
+}
+function tree(x,z){
+ const g=new THREE.Group();
+ cylinder(g,0,.65,0,.18,.23,1.3,material(0x79502d));
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(.9,12,10),material(0x27834c));
+ crown.position.y=1.7;g.add(crown);
+ g.position.set(x,0,z);scene.add(g);
+}
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),green);
+ground.rotation.x=-Math.PI/2;ground.position.y=-.12;
+ground.receiveShadow=true;scene.add(ground);
+
+// الساحة والممرات
+const path=material(0xe9d7ae);
+box(scene,0,.01,0,5,.08,34,path);
+box(scene,0,.02,0,34,.08,5,path);
+box(scene,0,.02,-12,24,.08,3,path);
+box(scene,0,.02,12,24,.08,3,path);
+
+// البوابة
+const gate=new THREE.Group();scene.add(gate);
+box(gate,-3,2.5,15,.6,5,.8,gold);
+box(gate,3,2.5,15,.6,5,.8,gold);
+box(gate,0,5,15,7,.7,.9,navy);
+box(gate,0,5.1,14.5,5.7,.15,.95,gold);
+box(gate,0,3,15,2.2,3,.5,cream);
+label(gate,'أهلاً بكم في مملكة العربية');
+gate.userData.title='بوابة مملكة اللغة العربية';
+gate.userData.description='مرحبًا بك! من هنا تبدأ رحلة اكتشاف أسرار اللغة العربية.';
+
+// مباني المملكة
+const buildings=[
+{
+name:'حديقة الحروف والكلمات',
+desc:'ابدأ من الصفر: الحروف والأصوات والحركات والقراءة والكتابة والتهجئة.',
+x:-9,z:-8,color:0xe8a64c,type:0
+},
+{
+name:'ملاهي النحو',
+desc:'ألعاب الجملة الاسمية والفعلية، والمرفوعات والمنصوبات والمجرورات والإعراب.',
+x:0,z:-13,color:0x4a8fc4,type:1
+},
+{
+name:'مصنع الصرف',
+desc:'اكتشف جذور الكلمات والأوزان والاشتقاق وتصريف الأفعال.',
+x:9,z:-8,color:0x4a9a6b,type:2
+},
+{
+name:'قصر البلاغة',
+desc:'رحلة ممتعة في التشبيه والاستعارة والكناية والمحسنات والتذوق الأدبي.',
+x:-9,z:8,color:0x9868b5,type:3
+},
+{
+name:'ميدان الإملاء والخط',
+desc:'تدرب على الهمزات وعلامات الترقيم والإملاء والخط الجميل.',
+x:0,z:13,color:0xd36f80,type:4
+},
+{
+name:'مكتبة القراءة والفهم',
+desc:'اقرأ القصص والنصوص، واختبر الفهم والاستيعاب والتحليل والتلخيص.',
+x:9,z:8,color:0xb58c42,type:5
+}
+];
+
+const clickable=[];
+buildings.forEach((b,i)=>{
+ const g=new THREE.Group();
+ g.position.set(b.x,0,b.z);
+ scene.add(g);
+ const main=material(b.color);
+
+ // جسم المبنى
+ box(g,0,2.2,0,5.5,4.4,4.5,cream);
+ box(g,0,4.5,0,5.9,.35,4.9,gold);
+
+ // الأبراج
+ for(const x of [-2.1,2.1]){
+  box(g,x,3.6,-.1,1,6.5,1,main);
+  cone(g,x,7.3,-.1,.85,1.5,gold);
+  box(g,x,1.5,2.28,.8,2.8,.15,navy);
+ }
+ // المدخل
+ box(g,0,1.3,2.3,1.5,2.6,.2,navy);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(.75,.12,10,24,Math.PI),gold);
+ arch.position.set(0,2.6,2.35);arch.rotation.z=Math.PI;g.add(arch);
+
+ // زخارف أمامية
+ for(let j=0;j<3;j++){
+  const win=box(g,-1.7+j*1.7,3.1,2.31,.55,.7,.12,main);
+ }
+ label(g,b.name);
+
+ g.userData.title=b.name;
+ g.userData.description=b.desc;
+ clickable.push(g);
+});
+
+// نافورة وسط المملكة
+const fountain=new THREE.Group();
+fountain.position.set(0,0,0);scene.add(fountain);
+cylinder(fountain,0,.3,0,2.1,2.1,.6,gold);
+cylinder(fountain,0,.7,0,1.5,1.5,.25,material(0x4b9fc7));
+cylinder(fountain,0,1.2,0,.55,.8,.9,cream);
+cylinder(fountain,0,1.9,0,.25,.45,.6,gold);
+const water=material(0x52c5e6);
+const drops=[];
+for(let i=0;i<8;i++){
+ const d=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),water);
+ d.position.set(Math.cos(i*Math.PI/4)*.65,2.5,Math.sin(i*Math.PI/4)*.65);
+ fountain.add(d);drops.push(d);
+}
+
+// أشجار
+for(let i=0;i<28;i++){
+ const x=(i%7)*5-15;
+ const z=Math.floor(i/7)*9-13;
+ if(Math.abs(x)>12 || Math.abs(z)>14)tree(x,z);
+}
+
+// غيوم
+function cloud(x,y,z){
+ const g=new THREE.Group();
+ for(let i=0;i<4;i++){
+  const c=new THREE.Mesh(new THREE.SphereGeometry(.8,12,10),material(0xffffff));
+  c.position.set(i*.65,Math.sin(i)*.2,0);
+  c.scale.set(1.2,.65,.7);g.add(c);
+ }
+ g.position.set(x,y,z);scene.add(g);
+}
+cloud(-14,13,-12);cloud(13,15,-14);cloud(0,17,0);
+
+// تحريك الكاميرا
+function updateCamera(){
+ camera.position.set(radius*Math.sin(angle),height,radius*Math.cos(angle));
+ camera.lookAt(0,2,0);
+}
+let down=false,px=0,py=0,moved=0;
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ down=true;px=e.clientX;py=e.clientY;moved=0;
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!down)return;
+ const dx=e.clientX-px,dy=e.clientY-py;
+ moved+=Math.abs(dx)+Math.abs(dy);
+ angle-=dx*.006;
+ height=Math.max(8,Math.min(25,height+dy*.04));
+ px=e.clientX;py=e.clientY;
+});
+renderer.domElement.addEventListener('pointerup',e=>{
+ down=false;
+ if(moved>10)return;
+ pointer.x=e.clientX/innerWidth*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(scene.children,true);
+ for(const hit of hits){
+  let o=hit.object;
+  while(o && !o.userData.title)o=o.parent;
+  if(o && o.userData.title){
+   document.getElementById('ptitle').textContent=o.userData.title;
+   document.getElementById('pdesc').textContent=o.userData.description;
+   document.getElementById('panel').style.display='block';
+   break;
+  }
+ }
+});
+
+function animate(){
+ requestAnimationFrame(animate);
+ const t=performance.now()*.001;
+ drops.forEach((d,i)=>{
+  d.position.y=2.3+Math.abs(Math.sin(t*2+i))*.7;
+ });
+ updateCamera();
+ renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
