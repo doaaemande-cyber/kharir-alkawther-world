@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -19,7 +20,7 @@ text-shadow:0 2px 8px #17213a;z-index:2
 .top p{font-size:12px;margin:3px}
 .tip{
 position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
-background:#101d35eF;color:white;border:1px solid #c8a65a;
+background:#101d35ef;color:white;border:1px solid #c8a65a;
 padding:9px 16px;border-radius:25px;font-size:12px;
 white-space:nowrap;z-index:3
 }
@@ -34,14 +35,16 @@ box-shadow:0 8px 30px #0006
 #info p{margin:0 0 10px;font-size:14px}
 #info button{
 border:0;border-radius:20px;background:#172b4d;color:white;
-padding:8px 22px;font-family:inherit;font-weight:bold;
-margin:4px
+padding:9px 18px;font-family:inherit;font-weight:bold;margin:4px
 }
 #enterCastle{
-display:none;
-background:#b58a35!important;
-color:#172b4d!important;
-border:1px solid #8d6824!important;
+display:none;background:#b58a35!important;
+color:#172b4d!important;border:1px solid #8d6824!important
+}
+#fade{
+position:fixed;inset:0;background:#101d35;
+opacity:0;pointer-events:none;z-index:20;
+transition:opacity .4s
 }
 </style>
 </head>
@@ -55,53 +58,56 @@ border:1px solid #8d6824!important;
 <div id="info">
 <h2 id="infoTitle"></h2>
 <p id="infoText"></p>
-<button id="enterCastle" onclick="location.href='arabic.html'">🏰 دخول قلعة اللغة العربية</button>
-<button onclick="document.getElementById('info').style.display='none'">إغلاق</button>
+<button id="enterCastle">🏰 دخول قلعة اللغة العربية</button>
+<button id="closeInfo">إغلاق</button>
 </div>
+<div id="fade"></div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const container = document.getElementById('scene');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bd8ef);
-scene.fog = new THREE.Fog(0x9bd8ef, 38, 90);
+const container=document.getElementById('scene');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bd8ef);
+scene.fog=new THREE.Fog(0x9bd8ef,38,90);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 200);
-let angle = 0.65, radius = 30, height = 17;
-const target = new THREE.Vector3(0,2,0);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
+let angle=.65,radius=30,height=17;
+const target=new THREE.Vector3(0,2,0);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x66805c,2));
-const sun = new THREE.DirectionalLight(0xffffff,2.2);
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
 sun.position.set(-15,25,15);
-sun.castShadow = true;
+sun.castShadow=true;
 scene.add(sun);
 
-const mat = (color,roughness=0.8)=>new THREE.MeshStandardMaterial({color,roughness});
-const grass = mat(0x64a85c);
-const cream = mat(0xf6e7bd);
-const gold = mat(0xd5a63c);
-const navy = mat(0x172b4d);
-const pink = mat(0xef8cae);
-const blue = mat(0x4a9fd2);
-const green = mat(0x368b62);
-const white = mat(0xffffff);
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const grass=mat(0x64a85c);
+const cream=mat(0xf6e7bd);
+const gold=mat(0xd5a63c);
+const navy=mat(0x172b4d);
+const pink=mat(0xef8cae);
+const blue=mat(0x4a9fd2);
+const green=mat(0x368b62);
+const white=mat(0xffffff);
 
 function box(parent,x,y,z,w,h,d,material){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ m.position.set(x,y,z);
+ m.castShadow=true;m.receiveShadow=true;
  parent.add(m);return m;
 }
 function cylinder(parent,x,y,z,r1,r2,h,material,segments=24){
  const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);
- m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+ m.position.set(x,y,z);m.castShadow=true;
+ parent.add(m);return m;
 }
 function beam(parent,a,b,r,material){
  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b);
@@ -119,61 +125,88 @@ function clickable(name,description){
 
 // الأرض والطرق
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),grass);
-ground.rotation.x=-Math.PI/2;ground.position.y=-0.15;
-ground.receiveShadow=true;scene.add(ground);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.15;
+ground.receiveShadow=true;
+scene.add(ground);
 
 const pathMat=mat(0xe8d6aa);
-box(scene,0,0.01,9,5,0.08,24,pathMat);
-box(scene,0,0.015,-3,5,0.08,12,pathMat);
-box(scene,-5,0.02,0,15,0.08,3,pathMat);
-box(scene,5,0.02,0,15,0.08,3,pathMat);
+box(scene,0,.01,9,5,.08,24,pathMat);
+box(scene,0,.015,-3,5,.08,12,pathMat);
+box(scene,-5,.02,0,15,.08,3,pathMat);
+box(scene,5,.02,0,15,.08,3,pathMat);
 
 // بوابة المدينة
 const gate=clickable('بوابة مدينة خرير الكوثر','أهلًا بك في عالم التعلم والمرح! من هنا تبدأ رحلتك بين مدن الأكاديمية.');
-box(gate,-3,3,13,0.65,6,0.8,gold);
-box(gate,3,3,13,0.65,6,0.8,gold);
-box(gate,0,5.9,13,7,0.7,0.9,navy);
-box(gate,0,5.9,12.5,5.8,0.12,0.95,gold);
-const arch=new THREE.Mesh(new THREE.TorusGeometry(2.1,0.25,12,40,Math.PI),gold);
-arch.position.set(0,2,13);arch.rotation.z=Math.PI;gate.add(arch);
-box(gate,0,2.7,13,3.7,0.15,0.3,cream);
+box(gate,-3,3,13,.65,6,.8,gold);
+box(gate,3,3,13,.65,6,.8,gold);
+box(gate,0,5.9,13,7,.7,.9,navy);
+box(gate,0,5.9,12.5,5.8,.12,.95,gold);
+const arch=new THREE.Mesh(new THREE.TorusGeometry(2.1,.25,12,40,Math.PI),gold);
+arch.position.set(0,2,13);
+arch.rotation.z=Math.PI;
+gate.add(arch);
+box(gate,0,2.7,13,3.7,.15,.3,cream);
 
 // عجلة الملاهي
 const wheel=clickable('عجلة خرير الكوثر','استمتع بمشاهدة المدينة من أعلى عجلة الملاهي!');
 wheel.position.set(-9,5,0);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(4,0.18,12,64),gold);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.18,12,64),gold);
 wheel.add(ring);
-cylinder(wheel,0,0,0,0.38,0.38,1,navy).rotation.x=Math.PI/2;
+cylinder(wheel,0,0,0,.38,.38,1,navy).rotation.x=Math.PI/2;
 for(let i=0;i<12;i++){
  const a=i*Math.PI/6;
- beam(wheel,[0,0,0],[4*Math.cos(a),4*Math.sin(a),0],0.055,cream);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(.8,.65,.65),[pink,blue,gold,green][i%4]);
- cabin.position.set(4*Math.cos(a),4*Math.sin(a)-0.45,0);
+ beam(wheel,[0,0,0],[4*Math.cos(a),4*Math.sin(a),0],.055,cream);
+ const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.65,.65),[pink,blue,gold,green][i%4]
+ );
+ cabin.position.set(4*Math.cos(a),4*Math.sin(a)-.45,0);
  wheel.add(cabin);
 }
-beam(wheel,[-2.5,-4.5,0],[0,0,0],0.22,navy);
-beam(wheel,[2.5,-4.5,0],[0,0,0],0.22,navy);
-box(wheel,0,-4.5,0,6,0.35,1.1,gold);
+beam(wheel,[-2.5,-4.5,0],[0,0,0],.22,navy);
+beam(wheel,[2.5,-4.5,0],[0,0,0],.22,navy);
+box(wheel,0,-4.5,0,6,.35,1.1,gold);
 
 // قلعة اللغة العربية
-const castle=clickable('قلعة اللغة العربية','أهلًا بك في قلعة اللغة العربية! اضغطي على زر دخول القلعة لزيارة المملكة واستكشاف مبانيها الستة.');
+const castle=clickable(
+ 'قلعة اللغة العربية',
+ 'أهلًا بك في قلعة اللغة العربية! اضغطي على زر دخول القلعة لفتح البوابة وزيارة المملكة.'
+);
 box(castle,0,2,-9,9,4,3,cream);
 box(castle,0,4.2,-9,9.5,.5,3.4,gold);
+
 for(const x of [-4,4]){
  box(castle,x,3.4,-9,1.5,6,1.7,navy);
  const roof=new THREE.Mesh(new THREE.ConeGeometry(1.15,1.8,4),gold);
- roof.position.set(x,7.2,-9);roof.rotation.y=Math.PI/4;castle.add(roof);
+ roof.position.set(x,7.2,-9);
+ roof.rotation.y=Math.PI/4;
+ castle.add(roof);
 }
-box(castle,0,1.5,-7.35,2.1,3,0.3,navy);
-const sign=box(castle,0,5.1,-7.3,4.8,.8,.25,gold);
+
+// باب القلعة ذو المصراعين المتحركين
+const leftDoor=new THREE.Group();
+leftDoor.position.set(-.55,0,-7.25);
+castle.add(leftDoor);
+box(leftDoor,.55,1.5,0,1.1,2.8,.2,navy);
+box(leftDoor,.55,1.5,.13,.85,2.55,.06,gold);
+
+const rightDoor=new THREE.Group();
+rightDoor.position.set(.55,0,-7.25);
+castle.add(rightDoor);
+box(rightDoor,-.55,1.5,0,1.1,2.8,.2,navy);
+box(rightDoor,-.55,1.5,.13,.85,2.55,.06,gold);
+
+box(castle,0,5.1,-7.3,4.8,.8,.25,gold);
 
 // دوارة الملاهي
 const carousel=clickable('دوارة الكلمات','اركب دوارة الكلمات، واختر الكلمة الصحيحة في كل جولة!');
 carousel.position.set(9,0,0);
 cylinder(carousel,0,.3,0,2.6,2.6,.6,gold);
 cylinder(carousel,0,2,0,.25,.25,3,navy);
-const roof=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.3,32),pink);
-roof.position.y=3.8;carousel.add(roof);
+const carouselRoof=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.3,32),pink);
+carouselRoof.position.y=3.8;
+carousel.add(carouselRoof);
+
 for(let i=0;i<8;i++){
  const a=i*Math.PI/4;
  const x=1.8*Math.cos(a),z=1.8*Math.sin(a);
@@ -184,29 +217,39 @@ for(let i=0;i<8;i++){
 // القطار الأفعواني
 const coaster=clickable('القطار الأفعواني','استعد لتحدي سريع وممتع في عالم اللغة العربية!');
 const points=[
- new THREE.Vector3(-13,.4,-8),new THREE.Vector3(-12,3,-5),
- new THREE.Vector3(-10,6,-3),new THREE.Vector3(-7,2,3),
- new THREE.Vector3(-3,1,5),new THREE.Vector3(1,4,3),
- new THREE.Vector3(5,6,-2),new THREE.Vector3(9,1,-5),
+ new THREE.Vector3(-13,.4,-8),
+ new THREE.Vector3(-12,3,-5),
+ new THREE.Vector3(-10,6,-3),
+ new THREE.Vector3(-7,2,3),
+ new THREE.Vector3(-3,1,5),
+ new THREE.Vector3(1,4,3),
+ new THREE.Vector3(5,6,-2),
+ new THREE.Vector3(9,1,-5),
  new THREE.Vector3(13,.4,-8)
 ];
 const curve=new THREE.CatmullRomCurve3(points);
 const track=new THREE.Mesh(new THREE.TubeGeometry(curve,160,.13,8,false),navy);
 coaster.add(track);
 const rail2=new THREE.Mesh(new THREE.TubeGeometry(curve,160,.07,8,false),gold);
-rail2.position.y=.35;coaster.add(rail2);
+rail2.position.y=.35;
+coaster.add(rail2);
+
 const train=new THREE.Group();
 box(train,0,0,0,1.3,.65,1.1,pink);
-for(let i=0;i<3;i++)cylinder(train,-.42+i*.42,-.4,.4,.16,.16,.15,navy);
+for(let i=0;i<3;i++){
+ cylinder(train,-.42+i*.42,-.4,.4,.16,.16,.15,navy);
+}
 scene.add(train);
 
-// أشجار صغيرة
+// الأشجار
 function tree(x,z){
  const g=new THREE.Group();
  cylinder(g,0,.7,0,.22,.28,1.4,mat(0x79512d));
  const crown=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),mat(0x28794a));
- crown.position.y=1.8;g.add(crown);
- g.position.set(x,0,z);scene.add(g);
+ crown.position.y=1.8;
+ g.add(crown);
+ g.position.set(x,0,z);
+ scene.add(g);
 }
 for(let i=0;i<24;i++){
  const x=(i%6)*5-13;
@@ -214,18 +257,23 @@ for(let i=0;i<24;i++){
  if(Math.abs(x)>5 || Math.abs(z)>13)tree(x,z);
 }
 
-// سحب زخرفية
+// السحب
 function cloud(x,y,z){
  const g=new THREE.Group();
  for(let i=0;i<4;i++){
   const c=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),white);
-  c.position.set(i*.8,Math.sin(i)*.2,0);c.scale.set(1.1,.65,.7);g.add(c);
+  c.position.set(i*.8,Math.sin(i)*.2,0);
+  c.scale.set(1.1,.65,.7);
+  g.add(c);
  }
- g.position.set(x,y,z);scene.add(g);
+ g.position.set(x,y,z);
+ scene.add(g);
 }
-cloud(-15,13,-10);cloud(12,15,-13);cloud(0,17,-20);
+cloud(-15,13,-10);
+cloud(12,15,-13);
+cloud(0,17,-20);
 
-// تحريك الكاميرا باللمس أو الفأرة
+// التحكم في الكاميرا
 let down=false,px=0,py=0,moved=0;
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
@@ -234,7 +282,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  down=true;px=e.clientX;py=e.clientY;moved=0;
 });
 renderer.domElement.addEventListener('pointermove',e=>{
- if(!down)return;
+ if(!down || entering)return;
  const dx=e.clientX-px,dy=e.clientY-py;
  moved+=Math.abs(dx)+Math.abs(dy);
  angle-=dx*.006;
@@ -243,20 +291,22 @@ renderer.domElement.addEventListener('pointermove',e=>{
 });
 renderer.domElement.addEventListener('pointerup',e=>{
  down=false;
- if(moved>10)return;
+ if(entering || moved>10)return;
+
  pointer.x=(e.clientX/innerWidth)*2-1;
  pointer.y=-(e.clientY/innerHeight)*2+1;
  raycaster.setFromCamera(pointer,camera);
+
  const hits=raycaster.intersectObjects(scene.children,true);
  for(const hit of hits){
   let obj=hit.object;
   while(obj && !obj.userData.title)obj=obj.parent;
+
   if(obj && obj.userData.title){
    document.getElementById('infoTitle').textContent=obj.userData.title;
    document.getElementById('infoText').textContent=obj.userData.description;
 
-   const enterButton=document.getElementById('enterCastle');
-   enterButton.style.display=
+   document.getElementById('enterCastle').style.display=
     obj===castle?'inline-block':'none';
 
    document.getElementById('info').style.display='block';
@@ -265,20 +315,69 @@ renderer.domElement.addEventListener('pointerup',e=>{
  }
 });
 
+document.getElementById('closeInfo').addEventListener('click',()=>{
+ document.getElementById('info').style.display='none';
+});
+
+// مشهد دخول القلعة
+let entering=false;
+let enterStart=0;
+let startCameraPosition=new THREE.Vector3();
+let startLookTarget=new THREE.Vector3();
+
+document.getElementById('enterCastle').addEventListener('click',()=>{
+ if(entering)return;
+ entering=true;
+ enterStart=performance.now();
+
+ document.getElementById('info').style.display='none';
+
+ startCameraPosition.copy(camera.position);
+ startLookTarget.copy(target);
+});
+
 function animate(){
  requestAnimationFrame(animate);
+
+ const now=performance.now();
  wheel.rotation.z+=.006;
  carousel.rotation.y+=.009;
- const t=(performance.now()*.000055)%1;
+
+ const t=(now*.000055)%1;
  const p=curve.getPointAt(t);
  train.position.copy(p);
  train.position.y+=.35;
- camera.position.set(
-  target.x+radius*Math.sin(angle),
-  height,
-  target.z+radius*Math.cos(angle)
- );
- camera.lookAt(target);
+
+ if(!entering){
+  camera.position.set(
+   target.x+radius*Math.sin(angle),
+   height,
+   target.z+radius*Math.cos(angle)
+  );
+  camera.lookAt(target);
+ }else{
+  const elapsed=now-enterStart;
+  const progress=Math.min(elapsed/1200,1);
+  const smooth=progress*progress*(3-2*progress);
+
+  leftDoor.rotation.y=-1.35*smooth;
+  rightDoor.rotation.y=1.35*smooth;
+
+  const destination=new THREE.Vector3(0,3.5,-2.5);
+  camera.position.lerpVectors(startCameraPosition,destination,smooth);
+
+  const lookDestination=new THREE.Vector3(0,2,-9);
+  target.lerpVectors(startLookTarget,lookDestination,smooth);
+  camera.lookAt(target);
+
+  if(elapsed>1650){
+   document.getElementById('fade').style.opacity='1';
+  }
+  if(elapsed>2100){
+   location.href='arabic.html';
+  }
+ }
+
  renderer.render(scene,camera);
 }
 animate();
@@ -291,4 +390,3 @@ addEventListener('resize',()=>{
 </script>
 </body>
 </html>
-
