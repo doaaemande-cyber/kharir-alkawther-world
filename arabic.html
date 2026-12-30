@@ -16,16 +16,15 @@ color:white;text-shadow:0 2px 6px #17213a;pointer-events:none;z-index:2
 }
 h1{font-size:23px;color:#ffe2a0;margin:0}
 header p{font-size:12px;margin:0}
-#homeButton{
+#homeButton,#returnButton{
 position:fixed;top:76px;right:12px;z-index:10;
 display:block;text-decoration:none;
 background:#172b4d;color:#ffe2a0;
 border:2px solid #d5aa52;border-radius:25px;
 padding:9px 16px;font-size:13px;font-weight:900;
 font-family:Cairo,sans-serif;
-box-shadow:0 3px 12px #0005;
 }
-#homeButton:active{transform:scale(.96)}
+#returnButton{display:none;top:125px}
 #help{
 position:fixed;bottom:12px;left:10px;right:10px;
 background:#172b4dee;color:white;border:1px solid #d5aa52;
@@ -41,8 +40,9 @@ box-shadow:0 5px 25px #0005;max-width:430px;margin:auto
 #panel p{font-size:14px;margin:0 0 12px}
 button{
 border:0;background:#172b4d;color:white;padding:9px 22px;
-border-radius:20px;font-family:inherit;font-weight:bold
+border-radius:20px;font-family:inherit;font-weight:bold;margin:3px
 }
+#enterGarden{display:none;background:#c8a65a;color:#172b4d}
 </style>
 </head>
 <body>
@@ -51,16 +51,16 @@ border-radius:20px;font-family:inherit;font-weight:bold
 <p>من الحرف إلى الإبداع | أكاديمية خرير الكوثر التعليمية</p>
 </header>
 
-<a id="homeButton" href="index.html">
-🏰 العودة إلى البوابة الكبرى
-</a>
+<a id="homeButton" href="index.html">🏰 العودة إلى البوابة الكبرى</a>
+<button id="returnButton">↩ العودة إلى المملكة</button>
 
 <div id="help">تجولي في الساحة بإصبعك، والمسِي أي مبنى لاكتشافه</div>
 
 <div id="panel">
 <h2 id="ptitle"></h2>
 <p id="pdesc"></p>
-<button onclick="document.getElementById('panel').style.display='none'">إغلاق</button>
+<button id="enterGarden">🌷 دخول حديقة الحروف</button>
+<button id="closePanel">إغلاق</button>
 </div>
 
 <script type="module">
@@ -71,7 +71,9 @@ scene.background=new THREE.Color(0x9bd8ef);
 scene.fog=new THREE.Fog(0x9bd8ef,35,75);
 
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,150);
-let angle=0.55,height=15,radius=25;
+let angle=.55,height=15,radius=25;
+let cameraTarget=new THREE.Vector3(0,2,0);
+
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -118,6 +120,7 @@ function label(parent,text,color='#fff2c8'){
  sprite.scale.set(6,1.5,1);
  sprite.position.y=6.7;
  parent.add(sprite);
+ return sprite;
 }
 function tree(x,z){
  const g=new THREE.Group();
@@ -131,14 +134,13 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),green);
 ground.rotation.x=-Math.PI/2;ground.position.y=-.12;
 ground.receiveShadow=true;scene.add(ground);
 
-// الساحة والممرات
 const path=material(0xe9d7ae);
 box(scene,0,.01,0,5,.08,34,path);
 box(scene,0,.02,0,34,.08,5,path);
 box(scene,0,.02,-12,24,.08,3,path);
 box(scene,0,.02,12,24,.08,3,path);
 
-// البوابة
+// بوابة المملكة الكبرى
 const gate=new THREE.Group();scene.add(gate);
 box(gate,-3,2.5,15,.6,5,.8,gold);
 box(gate,3,2.5,15,.6,5,.8,gold);
@@ -151,69 +153,139 @@ gate.userData.description='مرحبًا بك! من هنا تبدأ رحلة اك
 
 // مباني المملكة
 const buildings=[
-{
-name:'حديقة الحروف والكلمات',
-desc:'ابدأ من الصفر: الحروف والأصوات والحركات والقراءة والكتابة والتهجئة.',
-x:-9,z:-8,color:0xe8a64c,type:0
-},
-{
-name:'ملاهي النحو',
-desc:'ألعاب الجملة الاسمية والفعلية، والمرفوعات والمنصوبات والمجرورات والإعراب.',
-x:0,z:-13,color:0x4a8fc4,type:1
-},
-{
-name:'مصنع الصرف',
-desc:'اكتشف جذور الكلمات والأوزان والاشتقاق وتصريف الأفعال.',
-x:9,z:-8,color:0x4a9a6b,type:2
-},
-{
-name:'قصر البلاغة',
-desc:'رحلة ممتعة في التشبيه والاستعارة والكناية والمحسنات والتذوق الأدبي.',
-x:-9,z:8,color:0x9868b5,type:3
-},
-{
-name:'ميدان الإملاء والخط',
-desc:'تدرب على الهمزات وعلامات الترقيم والإملاء والخط الجميل.',
-x:0,z:13,color:0xd36f80,type:4
-},
-{
-name:'مكتبة القراءة والفهم',
-desc:'اقرأ القصص والنصوص، واختبر الفهم والاستيعاب والتحليل والتلخيص.',
-x:9,z:8,color:0xb58c42,type:5
-}
+{name:'حديقة الحروف والكلمات',desc:'ابدأ من الصفر: الحروف والأصوات والحركات والقراءة والكتابة والتهجئة.',x:-9,z:-8,color:0xe8a64c,type:0},
+{name:'ملاهي النحو',desc:'ألعاب الجملة الاسمية والفعلية، والمرفوعات والمنصوبات والمجرورات والإعراب.',x:0,z:-13,color:0x4a8fc4,type:1},
+{name:'مصنع الصرف',desc:'اكتشف جذور الكلمات والأوزان والاشتقاق وتصريف الأفعال.',x:9,z:-8,color:0x4a9a6b,type:2},
+{name:'قصر البلاغة',desc:'رحلة ممتعة في التشبيه والاستعارة والكناية والمحسنات والتذوق الأدبي.',x:-9,z:8,color:0x9868b5,type:3},
+{name:'ميدان الإملاء والخط',desc:'تدرب على الهمزات وعلامات الترقيم والإملاء والخط الجميل.',x:0,z:13,color:0xd36f80,type:4},
+{name:'مكتبة القراءة والفهم',desc:'اقرأ القصص والنصوص، واختبر الفهم والاستيعاب والتحليل والتلخيص.',x:9,z:8,color:0xb58c42,type:5}
 ];
 
 const clickable=[];
+let gardenBuilding=null;
+
 buildings.forEach((b,i)=>{
  const g=new THREE.Group();
  g.position.set(b.x,0,b.z);
  scene.add(g);
  const main=material(b.color);
 
- // جسم المبنى
  box(g,0,2.2,0,5.5,4.4,4.5,cream);
  box(g,0,4.5,0,5.9,.35,4.9,gold);
 
- // الأبراج
  for(const x of [-2.1,2.1]){
   box(g,x,3.6,-.1,1,6.5,1,main);
   cone(g,x,7.3,-.1,.85,1.5,gold);
   box(g,x,1.5,2.28,.8,2.8,.15,navy);
  }
- // المدخل
  box(g,0,1.3,2.3,1.5,2.6,.2,navy);
  const arch=new THREE.Mesh(new THREE.TorusGeometry(.75,.12,10,24,Math.PI),gold);
  arch.position.set(0,2.6,2.35);arch.rotation.z=Math.PI;g.add(arch);
 
- // زخارف أمامية
  for(let j=0;j<3;j++){
-  const win=box(g,-1.7+j*1.7,3.1,2.31,.55,.7,.12,main);
+  box(g,-1.7+j*1.7,3.1,2.31,.55,.7,.12,main);
  }
  label(g,b.name);
 
  g.userData.title=b.name;
  g.userData.description=b.desc;
  clickable.push(g);
+ if(i===0)gardenBuilding=g;
+});
+
+// بوابة خاصة أمام حديقة الحروف
+const gardenGate=new THREE.Group();
+gardenGate.position.set(-9,0,-4.8);
+scene.add(gardenGate);
+box(gardenGate,-2,2,0,.35,4,.45,gold);
+box(gardenGate,2,2,0,.35,4,.45,gold);
+box(gardenGate,0,4,0,4.5,.45,.5,navy);
+box(gardenGate,0,3.9,.3,3.8,.12,.1,gold);
+const gardenArch=new THREE.Mesh(
+ new THREE.TorusGeometry(1.35,.16,12,40,Math.PI),gold
+);
+gardenArch.position.set(0,1.8,0);
+gardenArch.rotation.z=Math.PI;
+gardenGate.add(gardenArch);
+label(gardenGate,'حديقة الحروف');
+gardenGate.userData.title='بوابة حديقة الحروف';
+gardenGate.userData.description='هنا تبدأ مغامرتك مع الحروف العربية!';
+
+// أرضية الحديقة الداخلية
+const gardenFloor=new THREE.Mesh(
+ new THREE.CircleGeometry(8,48),
+ material(0xd9bd82)
+);
+gardenFloor.rotation.x=-Math.PI/2;
+gardenFloor.position.set(-9,.035,-9);
+scene.add(gardenFloor);
+
+// ممرات الحديقة
+box(scene,-9,.08,-9,2,.06,13,path);
+box(scene,-9,.09,-9,13,.06,2,path);
+
+// أركان التعلم
+const corners=[
+ {x:-14,z:-12,name:'ركن الحروف',desc:'تعرف على الحروف الهجائية وأشكالها.'},
+ {x:-4,z:-12,name:'ركن الأصوات',desc:'اكتشف أصوات الحروف ومخارجها.'},
+ {x:-14,z:-6,name:'ركن الحركات',desc:'تعلم الفتحة والضمة والكسرة والسكون.'},
+ {x:-4,z:-6,name:'ركن المدود',desc:'اكتشف المد بالألف والواو والياء.'}
+];
+
+corners.forEach((c,i)=>{
+ const g=new THREE.Group();
+ g.position.set(c.x,0,c.z);
+ scene.add(g);
+ const colors=[0xe8a64c,0x4a8fc4,0x4a9a6b,0x9868b5];
+ box(g,0,.65,0,2.7,1.3,2.2,cream);
+ box(g,0,1.35,0,2.9,.2,2.4,gold);
+ cylinder(g,0,2,0,.75,.75,1.1,material(colors[i]));
+ cone(g,0,2.9,0,1,.8,navy);
+ label(g,c.name);
+ g.userData.title=c.name;
+ g.userData.description=c.desc;
+ clickable.push(g);
+});
+
+// حروف عربية كبيرة قابلة للمس
+function makeLetter(letter,x,z,color){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ scene.add(g);
+
+ cylinder(g,0,.25,0,1.05,1.05,.35,gold,32);
+
+ const canvas=document.createElement('canvas');
+ canvas.width=256;canvas.height=256;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#172b4d';
+ ctx.fillRect(0,0,256,256);
+ ctx.fillStyle=color;
+ ctx.font='bold 190px Cairo';
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
+ ctx.fillText(letter,128,135);
+
+ const texture=new THREE.CanvasTexture(canvas);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture}));
+ sprite.position.y=2.2;
+ sprite.scale.set(2.2,2.2,1);
+ g.add(sprite);
+
+ g.userData.title='حرف '+letter;
+ g.userData.description='هذا هو حرف '+letter+'. المس الحروف الأخرى لاكتشاف بقية الأبجدية.';
+ clickable.push(g);
+}
+
+const letters=['أ','ب','ت','ث','ج','ح','خ','د','ر','س','ش','ص'];
+letters.forEach((letter,i)=>{
+ const a=i*Math.PI*2/letters.length;
+ makeLetter(
+  letter,
+  -9+5.1*Math.cos(a),
+  -9+5.1*Math.sin(a),
+  i%2?'#ffe2a0':'#ffffff'
+ );
 });
 
 // نافورة وسط المملكة
@@ -231,7 +303,7 @@ for(let i=0;i<8;i++){
  fountain.add(d);drops.push(d);
 }
 
-// أشجار
+// أشجار المملكة
 for(let i=0;i<28;i++){
  const x=(i%7)*5-15;
  const z=Math.floor(i/7)*9-13;
@@ -250,32 +322,70 @@ function cloud(x,y,z){
 }
 cloud(-14,13,-12);cloud(13,15,-14);cloud(0,17,0);
 
-// تحريك الكاميرا
-function updateCamera(){
- camera.position.set(radius*Math.sin(angle),height,radius*Math.cos(angle));
- camera.lookAt(0,2,0);
+// إدارة الدخول والخروج
+let gardenMode=false;
+let moving=false;
+let moveStart=0;
+let fromTarget=new THREE.Vector3();
+let toTarget=new THREE.Vector3();
+let fromRadius=25,toRadius=25;
+let fromHeight=15,toHeight=15;
+let fromAngle=.55,toAngle=.55;
+
+function startMove(target,r,h,a,inside){
+ moving=true;
+ moveStart=performance.now();
+ fromTarget.copy(cameraTarget);
+ toTarget.copy(target);
+ fromRadius=radius;toRadius=r;
+ fromHeight=height;toHeight=h;
+ fromAngle=angle;toAngle=a;
+ gardenMode=inside;
+ document.getElementById('panel').style.display='none';
+ document.getElementById('homeButton').style.display=inside?'none':'block';
+ document.getElementById('returnButton').style.display=inside?'block':'none';
+ document.getElementById('help').textContent=inside?
+ 'أهلاً بك في حديقة الحروف! المس الحروف والأركان لاكتشافها':
+ 'تجولي في المملكة بإصبعك، والمسِي أي مبنى لاكتشافه';
 }
+
+document.getElementById('enterGarden').addEventListener('click',()=>{
+ startMove(new THREE.Vector3(-9,1,-9),10,8,0,true);
+});
+
+document.getElementById('returnButton').addEventListener('click',()=>{
+ startMove(new THREE.Vector3(0,2,0),25,15,.55,false);
+});
+
+document.getElementById('closePanel').addEventListener('click',()=>{
+ document.getElementById('panel').style.display='none';
+});
+
+// لمس المعالم
 let down=false,px=0,py=0,moved=0;
 const raycaster=new THREE.Raycaster();
 const pointer=new THREE.Vector2();
 
 renderer.domElement.addEventListener('pointerdown',e=>{
+ if(moving)return;
  down=true;px=e.clientX;py=e.clientY;moved=0;
 });
 renderer.domElement.addEventListener('pointermove',e=>{
- if(!down)return;
+ if(!down||moving)return;
  const dx=e.clientX-px,dy=e.clientY-py;
  moved+=Math.abs(dx)+Math.abs(dy);
  angle-=dx*.006;
- height=Math.max(8,Math.min(25,height+dy*.04));
+ height=Math.max(5,Math.min(25,height+dy*.04));
  px=e.clientX;py=e.clientY;
 });
 renderer.domElement.addEventListener('pointerup',e=>{
  down=false;
- if(moved>10)return;
+ if(moving||moved>10)return;
+
  pointer.x=e.clientX/innerWidth*2-1;
  pointer.y=-(e.clientY/innerHeight)*2+1;
  raycaster.setFromCamera(pointer,camera);
+
  const hits=raycaster.intersectObjects(scene.children,true);
  for(const hit of hits){
   let o=hit.object;
@@ -283,11 +393,31 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(o && o.userData.title){
    document.getElementById('ptitle').textContent=o.userData.title;
    document.getElementById('pdesc').textContent=o.userData.description;
+   document.getElementById('enterGarden').style.display=
+    (!gardenMode && o===gardenBuilding)?'inline-block':'none';
    document.getElementById('panel').style.display='block';
    break;
   }
  }
 });
+
+function updateCamera(){
+ if(moving){
+  const progress=Math.min((performance.now()-moveStart)/1500,1);
+  const smooth=progress*progress*(3-2*progress);
+  cameraTarget.lerpVectors(fromTarget,toTarget,smooth);
+  radius=fromRadius+(toRadius-fromRadius)*smooth;
+  height=fromHeight+(toHeight-fromHeight)*smooth;
+  angle=fromAngle+(toAngle-fromAngle)*smooth;
+  if(progress>=1)moving=false;
+ }
+ camera.position.set(
+  cameraTarget.x+radius*Math.sin(angle),
+  height,
+  cameraTarget.z+radius*Math.cos(angle)
+ );
+ camera.lookAt(cameraTarget);
+}
 
 function animate(){
  requestAnimationFrame(animate);
