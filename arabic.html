@@ -412,14 +412,17 @@ function startMove(target,r,h,a,inside){
 function goToFloor(n){
  currentFloor=n;
  const y=n*floorHeight;
+
  startMove(
   new THREE.Vector3(-9,y+1.5,-8),
-  9,
-  y+7,
+  7,
+  y+5,
   0,
   true
  );
- document.getElementById('help').textContent=floorNames[n]+' - المسِي أي نشاط لاكتشافه';
+
+ document.getElementById('help').textContent=
+  floorNames[n]+' - المسِي أي نشاط لاكتشافه';
 }
 
 document.getElementById('enterGarden').addEventListener('click',()=>{
